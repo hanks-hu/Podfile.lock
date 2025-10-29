@@ -5,10 +5,28 @@ import Foundation
 
 var podfilePath: URL?
 
+extension NSView {
+    func edge(equalTo aSuperview: NSView) {
+        translatesAutoresizingMaskIntoConstraints = false
+        leftAnchor.constraint(equalTo: aSuperview.leftAnchor).isActive = true
+        rightAnchor.constraint(equalTo: aSuperview.rightAnchor).isActive = true
+        topAnchor.constraint(equalTo: aSuperview.topAnchor).isActive = true
+        bottomAnchor.constraint(equalTo: aSuperview.bottomAnchor).isActive = true
+    }
+}
 class ViewController: NSViewController {
-    
+    lazy var scrollView: NSScrollView = {
+        let sView = NSScrollView()
+        sView.hasVerticalScroller = true
+        sView.hasHorizontalScroller = true
+        sView.autohidesScrollers = true
+        return sView
+    }()
+    let cView = NSView()
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.addSubview(scrollView)
+        scrollView.edge(equalTo: view)
         
         view.wantsLayer = true
         view.layer?.backgroundColor = NSColor.white.cgColor
@@ -16,11 +34,15 @@ class ViewController: NSViewController {
         
         layerContentView.frame = view.bounds
         itemContentView.frame = view.bounds
+        cView.frame = view.bounds
         itemContentView.layer?.backgroundColor = NSColor.clear.cgColor
         
-        view.addSubview(layerContentView)
-        view.addSubview(itemContentView)
+        scrollView.documentView = cView
+        cView.addSubview(layerContentView)
+        cView.addSubview(itemContentView)
         
+        layerContentView.edge(equalTo: cView)
+        itemContentView.edge(equalTo: cView)
     }
     override func viewDidAppear() {
         super.viewDidAppear()
@@ -76,30 +98,35 @@ class ViewController: NSViewController {
         
         // 更新窗口大小
         let newSize = NSSize(width: max_w + 100, height: max_h + 100)
-        resizeWindow(to: newSize)
-        layerContentView.frame = view.bounds
-        itemContentView.frame = view.bounds
+//        resizeWindow(to: newSize)
+        cView.frame = NSRect(origin: .zero, size: newSize)
     }
     
     // 调整窗口大小的方法
     var window: NSWindow? {
         return view.window
     }
-    func resizeWindow(to newSize: NSSize) {
-        guard let window = window else { return }
-        
-        var frame = window.frame
-        frame.size = newSize
-        window.setFrame(frame, display: true)
-    }
+//    func resizeWindow(to newSize: NSSize) {
+//        guard let window = window else { return }
+//        
+//        var frame = window.frame
+//        frame.size = newSize
+//        window.setFrame(frame, display: true)
+//    }
     
     // 按钮点击事件处理方法
     func addAction(_ sender: NSButton) {
         sender.action = #selector(buttonClicked(_:))
     }
-    
     @objc func buttonClicked(_ sender: NSButton) {
         itemClicked(sender, view: view)
+    }
+    @objc func buttonMenuCopyClicked(_ sender: NSMenuItem) {
+        guard let button = sender.representedObject as? NSButton else { return  }
+        let title = button.attributedTitle.string
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(title, forType: .string)
     }
     
 }

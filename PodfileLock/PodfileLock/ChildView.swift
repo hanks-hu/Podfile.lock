@@ -12,7 +12,7 @@ var layerContentView = FlippedView()
 var itemContentView = FlippedView()
 
 
-var allLines: [CAShapeLayer] = []
+//var allLines: [CAShapeLayer] = []
 var selectedBtn: NSButton?
 var node_dic:[Int: DependencyNode] = [:]
 var btns_dic:[Int: NSButton] = [:]
@@ -151,6 +151,11 @@ func drawItem(_ item: DependencyNode, vc: ViewController) {
     button.tag = item.index
     button.bezelStyle = .regularSquare
     button.isBordered = false
+    let menu = NSMenu()
+    let copyItem = NSMenuItem(title: "复制", action: #selector(ViewController.buttonMenuCopyClicked(_:)), keyEquivalent: "")
+    copyItem.representedObject = button
+    menu.addItem(copyItem)
+    button.menu = menu
     
     vc.addAction(button)
     // 添加按钮到视图中
@@ -173,7 +178,7 @@ func drawline(first: NSButton, sec: NSButton, up: Bool) {
     lineLayer.strokeColor = sec.layer?.backgroundColor ?? (NSColor.black).cgColor
     lineLayer.lineWidth = 1.0
     layerContentView.layer?.addSublayer(lineLayer)
-    allLines.append(lineLayer)
+//    allLines.append(lineLayer)
 }
 
 func pointLine(btn: NSButton) -> CGPoint {
